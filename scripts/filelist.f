@@ -1,4 +1,3 @@
-
 +incdir+tb
 
 rtl/apb_slave.sv
@@ -13,3 +12,5 @@ tb/apb_scoreboard.sv
 tb/apb_env.sv
 tb/apb_test.sv
 tb/tb_top.sv
+
+assertions/apb_assertions.sv
