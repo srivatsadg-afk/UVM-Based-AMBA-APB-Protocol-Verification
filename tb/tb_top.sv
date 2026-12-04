@@ -17,7 +17,7 @@ module tb_top;
     assign apb_vif.PRESETn = PRESETn;
 
     // APB slave DUT
-    apb_slave dut (
+        apb_slave dut (
         .PCLK(PCLK),
         .PRESETn(PRESETn),
         .PSEL(apb_vif.PSEL),
@@ -28,6 +28,16 @@ module tb_top;
         .PSTRB(apb_vif.PSTRB),
         .PPROT(apb_vif.PPROT),
         .PRDATA(apb_vif.PRDATA),
+        .PREADY(apb_vif.PREADY),
+        .PSLVERR(apb_vif.PSLVERR)
+    );
+
+    // ADD ASSERTION INSTANCE HERE
+    apb_assertions assertions (
+        .PCLK(PCLK),
+        .PRESETn(PRESETn),
+        .PSEL(apb_vif.PSEL),
+        .PENABLE(apb_vif.PENABLE),
         .PREADY(apb_vif.PREADY),
         .PSLVERR(apb_vif.PSLVERR)
     );
