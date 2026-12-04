@@ -33,13 +33,15 @@ module apb_slave #(
     logic valid_addr;
 
     always_comb begin
-        valid_addr = (PADDR[ADDR_WIDTH-1:4] == '0);
+        valid_addr = (PADDR[ADDR_WIDTH-1:4] == '0) &&
+             (PADDR[1:0] == 2'b00);
     end
 
     // APB read data and response logic
     always_comb begin
         PRDATA = '0;
-        PREADY = (wait_count >= WAIT_CYCLES);
+        PREADY = !(PSEL && PENABLE) ||
+         (wait_count >= WAIT_CYCLES);
         PSLVERR = 1'b0;
 
         if (PSEL && PENABLE) begin
