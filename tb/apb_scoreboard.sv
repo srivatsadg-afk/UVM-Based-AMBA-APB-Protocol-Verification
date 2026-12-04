@@ -31,53 +31,80 @@ class apb_scoreboard extends uvm_scoreboard;
 
         int index;
 
-        if (tr.addr[31:4] != 0 || tr.addr[1:0] != 0) begin
-            if (tr.slverr)
+        // Check transfer completion
+        if (tr.ready !== 1'b1) begin
+            `uvm_error("APB_SCOREBOARD",
+                       "Transaction received without PREADY")
+            return;
+        end
+
+        // Check address validity
+        if (tr.addr[31:4] != 0 ||
+            tr.addr[1:0] != 2'b00) begin
+
+            if (tr.slverr === 1'b1) begin
                 `uvm_info("APB_SCOREBOARD",
-                          "Invalid address correctly reported",
+                          "Invalid address correctly reported PSLVERR",
                           UVM_MEDIUM)
-            else
+            end
+            else begin
                 `uvm_error("APB_SCOREBOARD",
                            "Expected PSLVERR for invalid address")
+            end
+
             return;
         end
 
         index = tr.addr[3:2];
 
-        if (tr.slverr) begin
+        // Check unexpected error
+        if (tr.slverr === 1'b1) begin
             `uvm_error("APB_SCOREBOARD",
-                       "Unexpected slave error for valid address")
+                       "Unexpected PSLVERR for valid address")
             return;
         end
 
+        // Write transaction
         if (tr.write) begin
 
             for (int i = 0; i < 4; i++) begin
-                if (tr.strb[i])
+
+                if (tr.strb[i]) begin
                     expected_mem[index][i*8 +: 8] =
                         tr.wdata[i*8 +: 8];
+                end
+
             end
 
             `uvm_info("APB_SCOREBOARD",
-                      "Write transaction recorded",
+                      $sformatf(
+                      "WRITE PASS: ADDR=0x%08h DATA=0x%08h STRB=0x%h",
+                      tr.addr, tr.wdata, tr.strb),
                       UVM_MEDIUM)
 
         end
+
+        // Read transaction
         else begin
 
             if (tr.rdata === expected_mem[index]) begin
+
                 `uvm_info("APB_SCOREBOARD",
-                          "Read data matched expected value",
+                          $sformatf(
+                          "READ PASS: ADDR=0x%08h DATA=0x%08h",
+                          tr.addr, tr.rdata),
                           UVM_MEDIUM)
+
             end
             else begin
+
                 `uvm_error("APB_SCOREBOARD",
                            $sformatf(
-                               "Mismatch at address %h: Expected %h, Got %h",
-                               tr.addr,
-                               expected_mem[index],
-                               tr.rdata
-                           ))
+                           "READ MISMATCH: ADDR=0x%08h EXPECTED=0x%08h ACTUAL=0x%08h",
+                           tr.addr,
+                           expected_mem[index],
+                           tr.rdata))
+
             end
 
         end
