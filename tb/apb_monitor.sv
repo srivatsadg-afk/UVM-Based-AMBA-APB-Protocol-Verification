@@ -43,10 +43,11 @@ class apb_monitor extends uvm_monitor;
 
             @(posedge vif.PCLK);
 
-            if (vif.PRESETn &&
-                vif.PSEL &&
-                vif.PENABLE &&
-                vif.PREADY) begin
+            // Capture completed APB transfers
+            if (vif.PRESETn === 1'b1 &&
+                vif.PSEL    === 1'b1 &&
+                vif.PENABLE === 1'b1 &&
+                vif.PREADY  === 1'b1) begin
 
                 tr = apb_seq_item::type_id::create("tr");
 
@@ -54,6 +55,8 @@ class apb_monitor extends uvm_monitor;
                 tr.write  = vif.PWRITE;
                 tr.wdata  = vif.PWDATA;
                 tr.strb   = vif.PSTRB;
+                tr.prot   = vif.PPROT;
+
                 tr.rdata  = vif.PRDATA;
                 tr.ready  = vif.PREADY;
                 tr.slverr = vif.PSLVERR;
@@ -61,8 +64,11 @@ class apb_monitor extends uvm_monitor;
                 ap.write(tr);
 
                 `uvm_info("APB_MONITOR",
-                          "APB transfer captured",
+                          $sformatf(
+                          "APB transfer captured: ADDR=0x%08h WRITE=%0b RDATA=0x%08h PSLVERR=%0b",
+                          tr.addr, tr.write, tr.rdata, tr.slverr),
                           UVM_MEDIUM)
+
             end
 
         end
