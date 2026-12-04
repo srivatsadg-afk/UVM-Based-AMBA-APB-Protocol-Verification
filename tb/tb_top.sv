@@ -10,10 +10,11 @@ module tb_top;
     logic PRESETn;
 
     // APB interface
-    apb_if apb_vif (
-        .PCLK(PCLK),
-        .PRESETn(PRESETn)
-    );
+    apb_if apb_vif;
+
+    // Connect clock and reset
+    assign apb_vif.PCLK   = PCLK;
+    assign apb_vif.PRESETn = PRESETn;
 
     // APB slave DUT
     apb_slave dut (
@@ -33,15 +34,16 @@ module tb_top;
 
     // Clock generation
     initial begin
-        PCLK = 0;
+        PCLK = 1'b0;
         forever #5 PCLK = ~PCLK;
     end
 
     // Reset generation
     initial begin
-        PRESETn = 0;
+        PRESETn = 1'b0;
         repeat (5) @(posedge PCLK);
-        PRESETn = 1;
+        @(negedge PCLK);
+        PRESETn = 1'b1;
     end
 
     // Provide interface to UVM components
