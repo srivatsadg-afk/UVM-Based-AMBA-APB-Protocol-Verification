@@ -24,17 +24,23 @@ class apb_agent extends uvm_agent;
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
 
-        // Create sequencer
-        sequencer = uvm_sequencer#(apb_seq_item)::
-                    type_id::create("sequencer", this);
+        // Monitor is always created
+        monitor = apb_monitor::type_id::create(
+            "monitor", this
+        );
 
-        // Create driver
-        driver = apb_driver::type_id::
-                 create("driver", this);
+        // Create driver and sequencer for active agent
+        if (is_active == UVM_ACTIVE) begin
 
-        // Create monitor
-        monitor = apb_monitor::type_id::
-                  create("monitor", this);
+            sequencer = uvm_sequencer#(apb_seq_item)::type_id::create(
+                "sequencer", this
+            );
+
+            driver = apb_driver::type_id::create(
+                "driver", this
+            );
+
+        end
 
     endfunction
 
@@ -42,9 +48,11 @@ class apb_agent extends uvm_agent;
     function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
 
-        driver.seq_item_port.connect(
-            sequencer.seq_item_export
-        );
+        if (is_active == UVM_ACTIVE) begin
+            driver.seq_item_port.connect(
+                sequencer.seq_item_export
+            );
+        end
 
     endfunction
 
