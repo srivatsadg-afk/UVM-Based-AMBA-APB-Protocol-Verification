@@ -16,6 +16,7 @@ module apb_slave #(
     input  logic [ADDR_WIDTH-1:0] PADDR,
     input  logic [DATA_WIDTH-1:0] PWDATA,
     input  logic [DATA_WIDTH/8-1:0] PSTRB,
+    input logic [2:0] PPROT,
 
     // APB response signals
     output logic [DATA_WIDTH-1:0] PRDATA,
