@@ -19,7 +19,9 @@ class apb_sequence extends uvm_sequence #(apb_seq_item);
 
         apb_seq_item req;
 
-        `uvm_info("APB_SEQUENCE", "Starting APB sequence", UVM_MEDIUM)
+        `uvm_info("APB_SEQUENCE",
+                  "Starting APB sequence",
+                  UVM_MEDIUM)
 
         repeat (10) begin
 
@@ -28,14 +30,23 @@ class apb_sequence extends uvm_sequence #(apb_seq_item);
             start_item(req);
 
             if (!req.randomize()) begin
-                `uvm_fatal("APB_SEQUENCE", "Transaction randomization failed")
+                `uvm_fatal("APB_SEQUENCE",
+                           "APB transaction randomization failed")
             end
+
+            `uvm_info("APB_SEQUENCE",
+                      $sformatf("Generated transaction: ADDR=0x%08h WRITE=%0b WDATA=0x%08h STRB=0x%h PROT=0x%h",
+                                req.addr, req.write, req.wdata,
+                                req.strb, req.prot),
+                      UVM_MEDIUM)
 
             finish_item(req);
 
         end
 
-        `uvm_info("APB_SEQUENCE", "APB sequence completed", UVM_MEDIUM)
+        `uvm_info("APB_SEQUENCE",
+                  "APB sequence completed",
+                  UVM_MEDIUM)
 
     endtask
 
