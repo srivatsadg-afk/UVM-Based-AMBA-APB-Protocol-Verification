@@ -35,9 +35,6 @@ class apb_driver extends uvm_driver #(apb_seq_item);
 
         apb_seq_item req;
 
-        // Wait for reset release
-        wait (vif.PRESETn === 1'b1);
-
         // Initialize APB signals
         vif.PSEL    <= 1'b0;
         vif.PENABLE <= 1'b0;
@@ -46,6 +43,9 @@ class apb_driver extends uvm_driver #(apb_seq_item);
         vif.PWDATA  <= '0;
         vif.PSTRB   <= '0;
         vif.PPROT   <= '0;
+
+        // Wait for reset release
+        wait (vif.PRESETn === 1'b1);
 
         forever begin
 
@@ -62,6 +62,15 @@ class apb_driver extends uvm_driver #(apb_seq_item);
     // APB transfer task
     task drive_transfer(apb_seq_item tr);
 
+        bit completed;
+
+        completed = 1'b0;
+
+        // Initialize response fields
+        tr.rdata  = '0;
+        tr.ready  = 1'b0;
+        tr.slverr = 1'b0;
+
         // Wait for reset release
         wait (vif.PRESETn === 1'b1);
 
@@ -74,29 +83,44 @@ class apb_driver extends uvm_driver #(apb_seq_item);
         vif.PADDR   <= tr.addr;
         vif.PWDATA  <= tr.wdata;
         vif.PSTRB   <= tr.strb;
-        vif.PPROT   <= 3'b000;
+        vif.PPROT   <= tr.prot;
 
         // Access phase
         @(negedge vif.PCLK);
 
         vif.PENABLE <= 1'b1;
 
-        // Wait until transfer completes
-        do begin
+        // Wait for APB transfer completion
+        while (!completed) begin
+
             @(posedge vif.PCLK);
-        end while (vif.PREADY !== 1'b1);
 
-        // Capture response
-        tr.rdata  = vif.PRDATA;
-        tr.ready  = vif.PREADY;
-        tr.slverr = vif.PSLVERR;
+            if (vif.PRESETn !== 1'b1) begin
+                tr.ready = 1'b0;
+                break;
+            end
 
-        // End transfer
+            if (vif.PREADY === 1'b1) begin
+
+                tr.rdata  = vif.PRDATA;
+                tr.ready  = vif.PREADY;
+                tr.slverr = vif.PSLVERR;
+
+                completed = 1'b1;
+
+            end
+        end
+
+        // Return bus to idle
         @(negedge vif.PCLK);
 
         vif.PSEL    <= 1'b0;
         vif.PENABLE <= 1'b0;
         vif.PWRITE  <= 1'b0;
+        vif.PADDR   <= '0;
+        vif.PWDATA  <= '0;
+        vif.PSTRB   <= '0;
+        vif.PPROT   <= '0;
 
     endtask
 
