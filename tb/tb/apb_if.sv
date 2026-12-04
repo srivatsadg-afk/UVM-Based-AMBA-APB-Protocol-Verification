@@ -24,4 +24,22 @@ interface apb_if #(
     logic PREADY;
     logic PSLVERR;
 
+    // Testbench drives APB request signals
+    // DUT drives APB response signals
+    modport DUT (
+        input  PCLK, PRESETn,
+        input  PSEL, PENABLE, PWRITE,
+        input  PADDR, PWDATA, PSTRB, PPROT,
+        output PRDATA, PREADY, PSLVERR
+    );
+
+    // UVM driver drives request signals
+    // UVM monitor observes all signals
+    modport TB (
+        input  PCLK, PRESETn,
+        output PSEL, PENABLE, PWRITE,
+        output PADDR, PWDATA, PSTRB, PPROT,
+        input  PRDATA, PREADY, PSLVERR
+    );
+
 endinterface
